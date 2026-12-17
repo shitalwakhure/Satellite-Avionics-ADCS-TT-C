@@ -1,461 +1,136 @@
-# 🛰️ Satellite Avionics: ADCS & TT&C System Design and MATLAB-Based Simulation
+# Satellite Avionics: ADCS and TT&C – MATLAB Study
 
-<div align="center">
+Academic project (2026–2027) by **Shital Shankar Wakhure**, Department of Electronics and Telecommunication Engineering, MKSSS's Cummins College of Engineering for Women, Pune.
 
-### Design Study | Signal Processing | Satellite Communication | Antenna Analysis
+The project has two parts:
 
-![Domain](https://img.shields.io/badge/Domain-Satellite%20Avionics-blue?style=for-the-badge)
-![Tool](https://img.shields.io/badge/Tool-MATLAB-orange?style=for-the-badge&logo=mathworks)
-![Focus](https://img.shields.io/badge/Focus-ADCS%20%7C%20TT%26C-green?style=for-the-badge)
-![Project](https://img.shields.io/badge/Project-Academic-purple?style=for-the-badge)
+- **Part A – ADCS:** study of satellite Attitude Determination and Control Systems, and MATLAB analysis of IMU (accelerometer and gyroscope) data.
+- **Part B – TT&C:** MATLAB simulation of a satellite digital communication link (Hamming coding, BPSK, AWGN channel, matched filter) and a design study of parabolic reflector antennas.
 
-</div>
-
-
-## 🌌 Project Overview
-
-Satellite avionics is essential for maintaining spacecraft orientation, ensuring reliable communication, and supporting successful satellite operations.
-
-This project explores two important satellite avionics subsystems through theoretical study, MATLAB-based signal processing, and digital communication simulation:
-
-**1. Attitude Determination and Control System (ADCS)**
-
-Study of satellite attitude determination principles, inertial measurement sensors, and IMU signal processing.
-
-**2. Telemetry, Tracking and Command (TT&C)**
-
-MATLAB simulation of a digital communication link involving Hamming channel coding, BPSK modulation, AWGN channel modelling, matched filtering, demodulation, decoding, and BER analysis.
-
-The project also includes a study of parabolic reflector antennas and their importance in satellite communication.
-
-## 🎯 Project Objectives
-
-- Understand the architecture and working principles of satellite ADCS.
-- Study inertial sensors and their applications in attitude determination.
-- Analyse accelerometer and gyroscope measurements using MATLAB.
-- Implement digital filtering and statistical analysis of IMU data.
-- Understand satellite TT&C communication architecture.
-- Implement Hamming (7,4) encoding and decoding.
-- Simulate BPSK modulation and demodulation.
-- Analyse communication performance under AWGN.
-- Evaluate BER performance at different Eb/N₀ values.
-- Study parabolic reflector antenna configurations and design parameters.
+The full write-ups are the Word reports in this repository (see [Reports](#reports)).
 
 ---
 
-# 📡 PART A — ATTITUDE DETERMINATION AND CONTROL SYSTEM (ADCS)
+## Part A – ADCS
 
-## 1. Introduction to ADCS
+### What was done
+- Reading report on *Developments of Attitude Determination and Control System of Microsats: A Survey* (He, Ma, Guo and Sheng, 2019) and on the SMAD chapter "Attitude Determination and Control".
+- Study of IMU, star tracker, Sun sensor and magnetometer, and of reaction wheels, magnetorquers, control moment gyroscopes and thrusters.
+- MATLAB analysis of the public **Run-or-Walk** IMU dataset: 88,588 samples × 11 columns, one wearer, about 5 Hz, no missing values.
 
-The Attitude Determination and Control System determines the orientation of a satellite and controls its attitude according to mission requirements.
+### MATLAB scripts (`Part_A_ADCS/Part_A_ADCS_MATLAB_Code/`)
 
-ADCS enables a satellite to:
-
-- Maintain its desired orientation.
-- Point communication antennas towards ground stations.
-- Orient solar panels towards the Sun.
-- Stabilise spacecraft motion.
-- Support imaging and scientific observations.
-
-## 2. ADCS Subsystem Study
-
-The study covers important sensors and actuators used in satellite attitude determination and control.
-
-| Component | Function |
+| Script | What it does |
 |---|---|
-| Gyroscope | Measures angular velocity |
-| Accelerometer | Measures specific force |
-| Magnetometer | Measures the local magnetic field |
-| Sun Sensor | Determines the direction of the Sun |
-| Star Tracker | Determines attitude using star observations |
-| Reaction Wheels | Generate control torque through angular momentum exchange |
-| Magnetorquers | Generate magnetic control torque |
-| Thrusters | Provide control forces and torques |
+| `ADCS_Project.m` | Six steps: dataset inspection, detailed statistics, raw signal plots, activity/wrist statistics, 3-sample moving-average filter, filter performance. |
+| `ADCS_Mean_Std_Plot.m` | Reads the CSV, plots all six axes, draws the **mean and ±1 standard deviation** on each plot and saves the figure as a PNG. Edit only its configuration section to test another CSV. |
 
-## 3. Inertial Measurement Unit (IMU)
+### Results
+Overall standard deviations of the raw data: accelerometer X/Y/Z = 1.0093 / 0.6585 / 0.4868, gyroscope X/Y/Z = 1.2534 / 1.1987 / 1.9144.
 
-An Inertial Measurement Unit is an electronic sensing unit that measures motion using inertial sensors.
+A 3-sample moving average reduced the standard deviation by 24.45–35.33 % (accelerometer) and 51.35–56.25 % (gyroscope).
 
-The IMU analysis focuses on:
-
-- Three-axis accelerometer measurements.
-- Three-axis gyroscope measurements.
-- Sensor signal visualisation.
-- Noise and measurement variations.
-- Digital signal filtering.
-- Statistical analysis.
-
-## 4. MATLAB-Based IMU Signal Processing
-
-MATLAB is used to import, process, analyse, and visualise IMU measurements.
-
-### ADCS Processing Workflow
-
-```text
-        IMU Dataset (CSV)
-                |
-                v
-      Data Import and Preprocessing
-                |
-                v
-    Accelerometer and Gyroscope Data
-                |
-                v
-       Raw Signal Visualisation
-                |
-                v
-          Digital Filtering
-                |
-                v
-     Filtered Signal Visualisation
-                |
-                v
-       Statistical Analysis
-                |
-                v
-       Mean and Standard Deviation
-```
-
-### IMU Signal Analysis
-
-The MATLAB implementation includes:
-
-- CSV dataset loading.
-- Sensor data extraction.
-- Raw accelerometer and gyroscope plotting.
-- Moving-average filtering.
-- Raw versus filtered signal comparison.
-- Mean and standard deviation calculations.
-- Visualisation of sensor measurements against sample index or time, where available.
-
-### IMU Results
-
-![IMU Signal Processing Results](images/imu-results.png)
-
-*Insert the MATLAB figure comparing raw and filtered accelerometer and gyroscope signals.*
-
-**Dataset limitation:** The dataset used in this study is a human-motion IMU dataset. It demonstrates inertial sensor data processing techniques but does not represent actual spacecraft flight data or validate an operational satellite ADCS.
-
----
-
-# 📶 PART B — TELEMETRY, TRACKING AND COMMAND (TT&C)
-
-## 1. Introduction
-
-Telemetry, Tracking and Command is an essential satellite communication subsystem that enables information exchange between a spacecraft and a ground station.
-
-It consists of three major functions:
-
-- **Telemetry:** Transmission of satellite health and operational information to the ground station.
-- **Tracking:** Monitoring the satellite's position and movement.
-- **Command:** Transmission of instructions from the ground station to the satellite.
-
-This project implements a MATLAB-based digital communication link simulation.
-
-## 2. Communication System Architecture
-
-The simulated communication chain consists of the following stages:
-
-![TT&C Communication Block Diagram](images/ttc-block-diagram.png)
-
-```text
-Random Information Bits
-          |
-          v
-    Hamming Encoder
-          |
-          v
-     BPSK Modulator
-          |
-          v
-      Pulse Shaping
-          |
-          v
-       AWGN Channel
-          |
-          v
-     Matched Filter
-          |
-          v
-     Symbol Sampling
-          |
-          v
-    BPSK Demodulator
-          |
-          v
-    Hamming Decoder
-          |
-          v
-     Recovered Data
-          |
-          v
-      BER Analysis
-```
-
-## 3. Techniques Implemented
-
-### A. Hamming (7,4) Channel Coding
-
-Hamming (7,4) coding converts every four information bits into a seven-bit codeword by adding redundant bits.
-
-**Key features:**
-
-- Error detection.
-- Single-bit error correction.
-- Improved transmission reliability.
-- MATLAB-based encoding and decoding.
-
-### B. BPSK Modulation
-
-Binary Phase Shift Keying is a digital modulation technique that represents binary information using two different carrier phases.
-
-The simulation uses the following mapping:
-
-| Binary Input | BPSK Symbol |
+| Raw accelerometer | Raw gyroscope |
 |---|---|
-| 0 | +1 |
-| 1 | -1 |
+| ![Raw accelerometer](Satellite_Avionics_Project_2026/Satellite_Avionics_ADCS_TT%26C_Shital_Wakhure/Part_A_ADCS/Part_A_ADCS_MATLAB_Plots/Raw_Accelerometer_Data.png) | ![Raw gyroscope](Satellite_Avionics_Project_2026/Satellite_Avionics_ADCS_TT%26C_Shital_Wakhure/Part_A_ADCS/Part_A_ADCS_MATLAB_Plots/Raw_Gyroscope_Data.png) |
 
-### C. AWGN Channel
+![Standard deviation before and after filtering](Satellite_Avionics_Project_2026/Satellite_Avionics_ADCS_TT%26C_Shital_Wakhure/Part_A_ADCS/Part_A_ADCS_MATLAB_Plots/IMU_Signal_Variation_Before_and_After_Filtering.png)
 
-An Additive White Gaussian Noise channel models the effect of noise on the transmitted signal.
-
-The simulation evaluates communication performance at different values of Eb/N₀.
-
-### D. Matched Filtering
-
-A matched filter is implemented at the receiver using the time-reversed transmit pulse.
-
-Its purpose is to maximise the signal-to-noise ratio at the sampling instant under the assumed AWGN model.
-
-### E. Demodulation and Decoding
-
-The receiver performs:
-
-- Matched filtering.
-- Symbol sampling.
-- BPSK demodulation.
-- Hamming decoding.
-- Comparison of transmitted and recovered information bits.
-
-## 4. Bit Error Rate (BER) Analysis
-
-Bit Error Rate measures the proportion of incorrectly received information bits.
-
-\[
-BER = \frac{\text{Number of Bit Errors}}{\text{Total Number of Transmitted Bits}}
-\]
-
-The MATLAB implementation evaluates BER at multiple Eb/N₀ values.
-
-### BER Performance
-
-![BER Performance Curve](images/ber-curve.png)
-
-*Insert the actual MATLAB BER versus Eb/N₀ plot generated by the simulation.*
-
-**Performance observation:** As Eb/N₀ increases, the effect of channel noise generally decreases, resulting in a lower BER.
+### Limitations
+- The data are **human wrist motion**, not satellite flight data. The work demonstrates a processing method and does not measure spacecraft attitude accuracy.
+- Sensor units and calibration are not stated in the dataset.
+- At about 5 Hz a 3-sample average also attenuates real movement, so the standard-deviation reduction is not proof of noise removal.
 
 ---
 
-# 📡 PARABOLIC REFLECTOR ANTENNA STUDY
+## Part B – TT&C
 
-Parabolic reflector antennas are widely used in satellite communication because of their high gain and directional radiation characteristics.
+### Simulated link
+`Random bits → Hamming (7,4) encoder → BPSK → rectangular pulse shaping → AWGN channel → matched filter → symbol sampling → BPSK demodulation → Hamming decoder → BER`
 
-## 1. Antenna Configurations Studied
+Main run: 400 information bits at Eb/N0 = 6 dB, 8 samples per symbol, hard-decision syndrome decoding. BER sweep: 0–12 dB in 2 dB steps, 40,000 bits per point.
 
-### Prime-Focus Antenna
+### MATLAB script (`Part_B_TT&C/PartB_MATLAB_code/ADCSB_Project.m`)
+One script containing the full transmitter, channel and receiver, the BER sweep, and the local functions `hammingEncode` and `hammingDecode`. It saves its figures, a results table (`BER_Results.csv`) and the simulation variables to a `PartB_Results` folder. The script computes the *simulated* BER only; the theoretical values in the table below come from the formula in Section 3.4 of the Part B report.
 
-The feed antenna is positioned at the focal point of the parabolic reflector.
+### Results
 
-### Offset-Fed Antenna
+| Eb/N0 (dB) | Bit errors | Simulated BER | Theoretical BER |
+|---|---|---|---|
+| 0 | 4742 | 1.19e-01 | 1.19e-01 |
+| 2 | 2234 | 5.59e-02 | 5.50e-02 |
+| 4 | 591 | 1.48e-02 | 1.60e-02 |
+| 6 | 124 | 3.10e-03 | 2.32e-03 |
+| 8 | 9 | 2.25e-04 | 1.17e-04 |
+| 10 | 0 | 0 observed | about 1e-06 |
+| 12 | 0 | 0 observed | about 1e-09 |
 
-The feed is positioned away from the main aperture axis, reducing blockage by the feed assembly.
+BER falls as Eb/N0 rises and follows the theoretical trend, closely at 0–2 dB. Differences grow where few errors are counted (only 9 errors at 8 dB).
 
-### Cassegrain Antenna
+![BER versus Eb/N0](Satellite_Avionics_Project_2026/Satellite_Avionics_ADCS_TT%26C_Shital_Wakhure/Part_B_TT%26C/PartB_MATLAB_Plots/09_BER_Performance.png)
 
-Uses a main parabolic reflector and a secondary hyperbolic reflector to redirect energy towards the feed.
+> The plots in `PartB_MATLAB_Plots/` were produced by running this script in **GNU Octave**. MATLAB generates different random numbers, so its results will differ slightly.
 
-### Gregorian Antenna
+### Parabolic reflector antenna study
+The report covers the overview and working principle, construction, the four types (prime focus, offset fed, Cassegrain, Gregorian) and the design parameters. Figures are in `Part_B_TT&C/Antenna_Figures/`.
 
-Uses a main parabolic reflector and a secondary ellipsoidal reflector.
+Worked design: 1.2 m dish, 12 GHz (Ku band), F/D = 0.4, aperture efficiency 0.60, rms surface error 0.5 mm.
+Wavelength 0.02498 m, focal length 0.48 m, gain 41.36 dBi, half-power beamwidth about 1.46°, surface-error loss 0.27 dB, net gain about 41.08 dBi. These are analytical estimates, not measured or electromagnetically simulated values.
 
-### Antenna Configuration Illustrations
-
-![Parabolic Reflector Antenna Configurations](images/parabolic-antennas.png)
-
-*Insert the antenna illustrations showing prime-focus, offset-fed, Cassegrain, and Gregorian configurations.*
-
-## 2. Important Antenna Design Parameters
-
-| Parameter | Description |
-|---|---|
-| Operating Frequency | Frequency at which the antenna operates |
-| Wavelength | Wavelength corresponding to operating frequency |
-| Reflector Diameter | Physical diameter of the reflector |
-| Focal Length | Distance between the vertex and focal point |
-| F/D Ratio | Ratio of focal length to reflector diameter |
-| Aperture Efficiency | Efficiency of the antenna aperture |
-| Antenna Gain | Ability to concentrate radiated energy |
-| Beamwidth | Angular width of the main radiation beam |
-
-The study also covers antenna working principles, construction, applications, advantages, and limitations.
+### Limitations
+AWGN channel only (no path loss, rain attenuation, Doppler, phase noise or interference), ideal synchronisation, hard-decision decoding of a short code.
 
 ---
 
-# 🛠️ TOOLS AND TECHNOLOGIES
+## How to run
 
-| Technology | Application |
-|---|---|
-| MATLAB | Signal processing and communication simulation |
-| MATLAB Tables | Dataset handling and statistical analysis |
-| MATLAB Plotting | IMU and BER visualisation |
-| CSV Dataset | IMU sensor data |
-| GitHub | Project version control and documentation |
+Requirements: MATLAB R2018b or later (the plot script uses `yline`).
+
+**Part A**
+1. Clone or download this repository.
+2. Open `Part_A_ADCS/Part_A_ADCS_MATLAB_Code/ADCS_Mean_Std_Plot.m` and run it. The dataset is already in `Part_A_ADCS_CSV_Results/dataset.csv`.
+3. For the full analysis, run `ADCS_Project.m` and select `dataset.csv` when asked.
+
+**Part B**
+1. In MATLAB, go to the `Part_B_TT&C` folder.
+2. Run `PartB_MATLAB_code/ADCSB_Project.m`.
+3. Figures and `BER_Results.csv` are saved in a `PartB_Results` folder.
 
 ---
 
-# 📂 PROJECT STRUCTURE
+## Repository structure
 
 ```text
 Satellite-Avionics-ADCS-TT-C/
-│
-├── Part_A_ADCS/
-│   ├── ADCS_Project.m
-│   ├── IMU_Dataset.csv
-│   ├── Results_and_Plots/
-│   └── Part_A_References.pdf
-│
-├── Part_B_TT&C/
-│   ├── PartB_Satellite_Communication.m
-│   ├── MATLAB_Results/
-│   ├── Antenna_Figures/
-│   └── Part_B_References.pdf
-│
-├── Supporting_Documents/
-│   ├── Research_Paper.pdf
-│   └── ADCS_Textbook_Chapter.pdf
-│
-├── images/
-│   ├── satellite-banner.png
-│   ├── adcs-workflow.png
-│   ├── imu-results.png
-│   ├── ttc-block-diagram.png
-│   ├── ber-curve.png
-│   └── parabolic-antennas.png
-│
-├── Final_Report.pdf
-└── README.md
+├── README.md
+└── Satellite_Avionics_Project_2026/
+    ├── ADCS_Combined_Report_Part_A_and_B.docx
+    └── Satellite_Avionics_ADCS_TT&C_Shital_Wakhure/
+        ├── Part_A_ADCS/
+        │   ├── ADCS_Part_A_Report.docx
+        │   ├── Part_A_ADCS_MATLAB_Code/      (ADCS_Project.m, ADCS_Mean_Std_Plot.m)
+        │   ├── Part_A_ADCS_MATLAB_Plots/
+        │   └── Part_A_ADCS_CSV_Results/      (dataset.csv, statistics and filtered data)
+        ├── Part_B_TT&C/
+        │   ├── ADCS_Part_B_Final_Report.docx
+        │   ├── PartB_MATLAB_code/            (ADCSB_Project.m)
+        │   ├── PartB_MATLAB_Plots/
+        │   └── Antenna_Figures/
+        └── Supporting_Documents/             (microsat ADCS survey paper)
 ```
 
-*This is the intended folder structure. Adjust the filenames and folders to match the files actually uploaded.*
+## Reports
+- [Combined report (Part A and Part B)](Satellite_Avionics_Project_2026/ADCS_Combined_Report_Part_A_and_B.docx)
+- [Part A report](Satellite_Avionics_Project_2026/Satellite_Avionics_ADCS_TT%26C_Shital_Wakhure/Part_A_ADCS/ADCS_Part_A_Report.docx)
+- [Part B report](Satellite_Avionics_Project_2026/Satellite_Avionics_ADCS_TT%26C_Shital_Wakhure/Part_B_TT%26C/ADCS_Part_B_Final_Report.docx)
 
----
+## Dataset
+V. Malyi, "Run or Walk" dataset, Kaggle: https://www.kaggle.com/datasets/vmalyi/run-or-walk
 
-# 🚀 HOW TO RUN THE PROJECT
-
-## Requirements
-
-- MATLAB installed on your computer.
-- IMU dataset in CSV format for Part A.
-- MATLAB scripts included in the repository.
-
-## Part A — ADCS
-
-1. Download or clone this repository.
-2. Open MATLAB.
-3. Navigate to the `Part_A_ADCS` folder.
-4. Ensure the IMU dataset is available at the expected location.
-5. Open `ADCS_Project.m`.
-6. Run the script.
-7. Observe the generated plots and statistical results.
-
-## Part B — TT&C
-
-1. Open MATLAB.
-2. Navigate to the `Part_B_TT&C` folder.
-3. Open `PartB_Satellite_Communication.m`.
-4. Run the MATLAB script.
-5. Observe the communication simulation outputs.
-6. Examine the BER results and generated figures.
-
----
-
-# 📊 PROJECT OUTCOMES
-
-### ADCS Outcomes
-
-- Understanding of satellite attitude determination and control.
-- Study of inertial sensor operation.
-- IMU dataset processing and visualisation.
-- Comparison of raw and filtered signals.
-- Statistical analysis of sensor measurements.
-
-### TT&C Outcomes
-
-- Digital communication system implementation.
-- Hamming (7,4) encoding and decoding.
-- BPSK modulation and demodulation.
-- AWGN channel simulation.
-- Matched filtering.
-- BER performance evaluation across different Eb/N₀ values.
-
-### Antenna Study Outcomes
-
-- Understanding of parabolic reflector configurations.
-- Study of antenna geometry and feed arrangements.
-- Understanding of important antenna design parameters.
-
----
-
-# 🔮 FUTURE SCOPE
-
-The project can be extended through:
-
-- Sensor fusion using complementary or Kalman filters.
-- Quaternion-based satellite attitude estimation.
-- Satellite attitude dynamics simulation.
-- Closed-loop attitude control algorithms.
-- More realistic satellite communication channel modelling.
-- Coded versus uncoded communication performance comparison.
-- QPSK and higher-order modulation techniques.
-- Satellite-ground link budget analysis.
-- Antenna radiation pattern and gain simulation.
-- Integration of ADCS and TT&C into a unified satellite avionics simulation.
-
----
-
-# 📚 REFERENCES
-
-The project is supported by the assigned research paper, ADCS textbook material, and technical references used during the study.
-
-- Assigned research paper on the development of an Attitude Determination and Control System for a microsatellite.
-- ADCS textbook chapter: Attitude Determination and Control Systems.
-- [MATLAB Documentation](https://www.mathworks.com/help/matlab/)
-- [MATLAB Signal Processing Documentation](https://www.mathworks.com/help/signal/)
-
-*Refer to the project report and supporting reference documents for complete bibliographic details.*
-
----
-
-# 👩‍💻 PROJECT INFORMATION
-
-| Detail | Information |
-|---|---|
-| Project | Satellite Avionics — ADCS & TT&C |
-| Domain | Satellite Avionics |
-| Tools | MATLAB |
-| Programming | MATLAB |
-| Project Type | Academic Engineering Project |
-| Department | Electronics and Telecommunication Engineering |
-| Institution | MKSSS's Cummins College of Engineering for Women, Pune |
-
----
-
-<div align="center">
-
-### 🚀 Exploring Satellite Avionics Through Engineering, Simulation and Research
-
-**Learning • Designing • Simulating • Innovating**
-
-</div>
+## Main references
+1. J. R. Wertz and W. J. Larson, Eds., *Space Mission Analysis and Design*, 3rd ed., Microcosm Press, 1999, ch. 11.1.
+2. L. He, W. Ma, P. Guo and T. Sheng, "Developments of attitude determination and control system of microsats: A survey," *Proc. IMechE Part I*, 2019.
+3. F. L. Markley and J. L. Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer, 2014.
+4. J. G. Proakis and M. Salehi, *Digital Communications*, 5th ed., McGraw-Hill, 2008.
+5. T. Pratt, C. Bostian and J. Allnutt, *Satellite Communications*, 2nd ed., Wiley, 2003.
+6. C. A. Balanis, *Antenna Theory: Analysis and Design*, 4th ed., Wiley, 2016.
